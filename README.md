@@ -27,7 +27,7 @@
 ![alt text](image-1.png)
 
 ### 2. 모바일 화면
-(여기에 모바일 캡처 이미지를 드래그해서 넣어주세요)
+![alt text](image-2.png)
 
 ### 3. 다크 모드 화면
 ![alt text](image.png)
