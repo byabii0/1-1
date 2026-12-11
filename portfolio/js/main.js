@@ -8,6 +8,9 @@ const OBSERVER_THRESHOLD = 0.2;    // Intersection Observer 임계값 (20%)
 const STORAGE_THEME_KEY = 'portfolio-theme';
 
 // ===== 2. 애플리케이션 중앙 상태 (State) =====
+// 상태 관리 규칙:
+// - 모든 UI 상태는 단일 state 객체에서 관리하며, 렌더링 함수(render*)는 state를 읽기 전용으로 참조함
+// - 상태 갱신 시 원본 배열(state.repos)은 직접 변형하지 않고 filter()로 파생 데이터를 생성해 불변성을 유지함
 const state = {
   theme: 'light',
   repos: [],
@@ -70,24 +73,37 @@ const initTheme = () => {
   if (savedTheme === 'light' || savedTheme === 'dark') {
     state.theme = savedTheme;
   } else {
-    // 보너스: 저장된 설정이 없으면 OS 시스템 다크 모드 감지
+    // 저장된 설정이 없으면 OS 시스템 다크 모드 감지
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     state.theme = prefersDark ? 'dark' : 'light';
   }
   renderTheme();
 };
 
-// ===== 6. 흐름 B: 햄버거 메뉴 & 스크롤 인터랙션 =====
+// ===== 6. 흐름 B: 햄버거 메뉴(포커스·키보드 접근성 포함) & 스크롤 인터랙션 =====
 const toggleMobileMenu = () => {
   const isOpen = navMenuEl.classList.toggle('active');
   hamburgerBtn.classList.toggle('active', isOpen);
   hamburgerBtn.setAttribute('aria-expanded', String(isOpen));
+  hamburgerBtn.setAttribute('aria-label', isOpen ? '메뉴 닫기' : '메뉴 열기');
+
+  // 모바일 메뉴가 열리면 첫 번째 메뉴 링크로 포커스를 이동시켜 키보드 탐색 편의 제공
+  if (isOpen && navLinks.length > 0) {
+    navLinks[0].focus();
+  }
 };
 
-const closeMobileMenu = () => {
+const closeMobileMenu = (restoreFocus = false) => {
+  if (!navMenuEl.classList.contains('active')) return;
   navMenuEl.classList.remove('active');
   hamburgerBtn.classList.remove('active');
   hamburgerBtn.setAttribute('aria-expanded', 'false');
+  hamburgerBtn.setAttribute('aria-label', '메뉴 열기');
+
+  // Escape 키 등으로 닫았을 때 햄버거 버튼으로 포커스 복귀
+  if (restoreFocus) {
+    hamburgerBtn.focus();
+  }
 };
 
 const handleScroll = () => {
@@ -168,21 +184,13 @@ const renderLanguageFilters = () => {
     ...new Set(state.repos.map((repo) => repo.language).filter(Boolean)),
   ];
 
+  // 이벤트 위임(Event Delegation)을 활용하므로 버튼 재렌더링 시 개별 리스너를 중복 등록하지 않음
   projectFiltersEl.innerHTML = languages
     .map((lang) => {
       const activeClass = state.selectedLanguage === lang ? 'active' : '';
       return `<button type="button" class="filter-btn ${activeClass}" data-lang="${escapeHTML(lang)}">${escapeHTML(lang)}</button>`;
     })
     .join('');
-
-  // 동적으로 생성된 필터 버튼에 이벤트 연결
-  const filterButtons = projectFiltersEl.querySelectorAll('.filter-btn');
-  filterButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.selectedLanguage = btn.dataset.lang;
-      renderProjectsSection();
-    });
-  });
 };
 
 const renderProjectsSection = () => {
@@ -198,7 +206,7 @@ const renderProjectsSection = () => {
     return;
   }
 
-  // 2) 에러 상태 (재시도 버튼 포함)
+  // 2) 에러 상태 (이벤트 위임으로 처리되는 재시도 버튼 포함)
   if (state.errorMessage) {
     projectsGridEl.innerHTML = '';
     projectsStatusEl.innerHTML = `
@@ -207,12 +215,10 @@ const renderProjectsSection = () => {
         <button type="button" id="retry-fetch-btn" class="btn btn-primary">다시 시도</button>
       </div>
     `;
-    const retryBtn = document.querySelector('#retry-fetch-btn');
-    retryBtn.addEventListener('click', fetchGitHubRepos);
     return;
   }
 
-  // 언어별 필터링 (filter 활용)
+  // 언어별 필터링 (원본 state.repos를 변경하지 않고 filter()로 파생 배열 생성)
   const filteredRepos =
     state.selectedLanguage === 'All'
       ? state.repos
@@ -229,7 +235,7 @@ const renderProjectsSection = () => {
     return;
   }
 
-  // 4) 성공 상태 (구조분해 할당 + map + 템플릿 리터럴)
+  // 4) 성공 상태 (구조분해 할당 + map + 템플릿 리터럴로 문자열 생성 후 1회 일괄 DOM 반영)
   projectsStatusEl.innerHTML = '';
   renderLanguageFilters();
 
@@ -273,11 +279,11 @@ const fetchGitHubRepos = async () => {
     );
 
     if (response.status === 403) {
-      throw new Error('GitHub API 요청 한도(시간당 60회)를 초과했습니다. 잠시 후 다시 시도해주세요.');
+      throw new Error('RATE_LIMIT: GitHub API 요청 한도(시간당 60회)를 초과했습니다. 잠시 후 다시 시도해주세요.');
     }
 
     if (!response.ok) {
-      throw new Error('프로젝트를 불러올 수 없습니다.');
+      throw new Error(`HTTP_${response.status}: 프로젝트를 불러올 수 없습니다.`);
     }
 
     const data = await response.json();
@@ -285,7 +291,9 @@ const fetchGitHubRepos = async () => {
     state.repos = data.filter((repo) => !repo.fork);
     state.selectedLanguage = 'All';
   } catch (error) {
-    state.errorMessage = error.message || '프로젝트를 불러올 수 없습니다.';
+    // 개발자 디버깅을 위한 에러 유형별 콘솔 로그 기록
+    console.error('[GitHub API Fetch Error]', error);
+    state.errorMessage = error.message || 'NETWORK_ERROR: 프로젝트를 불러올 수 없습니다.';
   } finally {
     state.isLoading = false;
     renderProjectsSection();
@@ -293,6 +301,7 @@ const fetchGitHubRepos = async () => {
 };
 
 // ===== 9. 흐름 D: 폼 입력 -> 유효성 상태 변경 -> 에러/성공 메시지 렌더링 =====
+// 일반 ASCII 기반 이메일 형식(로컬@도메인.최상위도메인) 검증 정규식
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const setFieldError = (inputEl, errorEl, message) => {
@@ -357,6 +366,10 @@ const handleFormSubmit = (event) => {
 };
 
 // ===== 10. 이벤트 리스너 등록 및 초기화 =====
+// addEventListener 사용 전략:
+// 1) HTML 인라인 onclick을 배제해 마크업(구조)과 JS(동작)를 분리하고 유지보수성을 높임
+// 2) 앱 초기화 시 initEventListeners()를 1회만 실행해 리스너 중복 등록을 원천 방지함
+// 3) 동적으로 다시 그려지는 언어 필터 버튼과 에러 재시도 버튼은 상위 정적 컨테이너에 이벤트 위임(Event Delegation)을 적용함
 const initEventListeners = () => {
   themeToggleBtn.addEventListener('click', () => {
     const nextTheme = state.theme === 'light' ? 'dark' : 'light';
@@ -364,6 +377,13 @@ const initEventListeners = () => {
   });
 
   hamburgerBtn.addEventListener('click', toggleMobileMenu);
+
+  // Escape 키 입력 시 열려 있는 모바일 메뉴 닫기 및 포커스 복귀
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closeMobileMenu(true);
+    }
+  });
 
   navLinks.forEach((link) => {
     link.addEventListener('click', (event) => {
@@ -375,6 +395,21 @@ const initEventListeners = () => {
       }
       closeMobileMenu();
     });
+  });
+
+  // 언어 필터 버튼 이벤트 위임 (상위 #project-filters에서 하위 .filter-btn 클릭 감지)
+  projectFiltersEl.addEventListener('click', (event) => {
+    const targetBtn = event.target.closest('.filter-btn');
+    if (!targetBtn) return;
+    state.selectedLanguage = targetBtn.dataset.lang;
+    renderProjectsSection();
+  });
+
+  // 에러 재시도 버튼 이벤트 위임 (상위 #projects-status에서 #retry-fetch-btn 클릭 감지)
+  projectsStatusEl.addEventListener('click', (event) => {
+    if (event.target.closest('#retry-fetch-btn')) {
+      fetchGitHubRepos();
+    }
   });
 
   window.addEventListener('scroll', handleScroll);
