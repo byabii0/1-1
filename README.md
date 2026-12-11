@@ -43,12 +43,12 @@
 - **ARIA 및 폼 레이블 매칭:** 햄버거 버튼에 `aria-expanded`와 `aria-controls="nav-menu"`를 연결해 열림 상태를 전달하고, 상태 안내 영역(`#projects-status`, `#form-status`)에는 `aria-live="polite"`를 적용했습니다. 문의 폼의 모든 입력 필드는 `<label for="contact-name">`과 `<input id="contact-name">` 형태로 1:1 매칭했습니다.
 - **모바일 메뉴 포커스 제어:** 햄버거 버튼 클릭으로 모바일 메뉴가 열리면 첫 번째 메뉴 링크(`.nav-link`)로 포커스를 이동시키고, `Escape` 키를 누르면 메뉴를 닫은 뒤 햄버거 버튼으로 포커스를 복귀시켜 키보드 사용자 접근성을 보장합니다.
 
-### 5. 이벤트 리스너 등록 전략 및 상태 관리 규칙
+### 5. 이벤트 감지 방식과 데이터(상태) 관리 규칙
 
-- **`addEventListener` 및 이벤트 위임:** HTML 인라인 `onclick`을 배제해 구조와 로직을 분리하고, 앱 초기화 시 `initEventListeners()`를 1회만 호출해 리스너 중복 등록을 방지합니다. 동적으로 재생성되는 언어 필터 버튼과 에러 재시도 버튼은 상위 정적 컨테이너(`#project-filters`, `#projects-status`)에 **이벤트 위임(Event Delegation)**을 적용해 메모리 효율과 유지보수성을 높였습니다.
-- **단방향 상태 흐름 (`이벤트 → 상태 변경 → DOM 렌더링`) 및 불변성 규칙:**
-  - 모든 렌더링 함수(`renderTheme`, `renderProjectsSection`)는 중앙 `state` 객체를 읽기 전용으로 참조하며, 원본 배열(`state.repos`)을 직접 수정하지 않고 `filter()`로 파생 배열을 생성해 불변성을 유지합니다.
-  - **동작 예시:** 다크 모드 버튼 `click` → `setTheme()`이 `state.theme` 갱신 및 `localStorage` 저장 → `renderTheme()`가 `data-theme` 속성 및 아이콘 일괄 업데이트
+- **HTML·JS 분리 및 이벤트 위임:** HTML 태그 안에 `onclick`을 직접 쓰지 않고 JS 파일에 동작 코드를 모아, 나중에 버튼 동작을 고칠 때 HTML 파일을 뒤질 필요 없이 자바스크립트 파일만 수정하면 되므로 관리가 편리합니다. 처음 페이지가 열릴 때 `initEventListeners()`를 딱 1번만 실행해 중복 작동을 막았으며, 나중에 새로 만들어지는 언어 필터·재시도 버튼은 바깥쪽 고정 박스(`#project-filters`, `#projects-status`)가 대신 클릭을 감지하는 **이벤트 위임(Event Delegation)**을 적용해 메모리를 아끼고 관리를 쉽게 했습니다.
+- **한 방향으로 흐르는 데이터 처리 (`클릭 → 데이터 변경 → 화면 그리기`) 및 원본 보존(불변성):**
+  - 화면 출력 함수(`renderTheme`, `renderProjectsSection`)는 중앙 저장소(`state`) 값을 읽기만 하며, GitHub에서 받아온 원본 목록(`state.repos`)을 지우거나 고치지 않고 `filter()`로 조건에 맞는 새 목록만 뽑아 화면에 그려 서버에 다시 요청하지 않고도 즉시 프로젝트를 전환합니다.
+  - **동작 예시:** 다크 모드 버튼 클릭 → `setTheme()`이 `state.theme` 값 변경 및 `localStorage` 저장 → `renderTheme()`이 바뀐 값에 맞춰 `data-theme` 속성과 아이콘 일괄 변경
 
 ### 6. 비동기 API 오류 처리, 검증 범위 및 렌더링 최적화
 
