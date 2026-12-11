@@ -50,6 +50,67 @@
 - **이메일 검증 범위:** `EMAIL_REGEX`는 일반적인 ASCII 기반 `로컬@도메인.최상위도메인` 형식을 실시간 검증하며, 국제화 도메인(IDN)이나 특수 인용부호 로컬 파트 등 RFC 5322 전체 예외 케이스는 서버 측 검증 범위로 분리합니다.
 - **대량 데이터 렌더링 최적화:** `map().join('')`으로 HTML 문자열을 조합한 뒤 `projectsGridEl.innerHTML`에 1회 일괄 삽입하여 DOM 리플로우(Reflow)를 최소화했으며, 저장소가 수백 건 이상으로 늘어날 경우 페이지네이션 또는 가상 스크롤(Virtual Scroll)로 확장할 수 있습니다.
 
+## 동작 방식
+
+프로그램 실행 및 동작 흐름 (6단계)
+
+웹사이트를 열었을 때 브라우저가 코드를 읽고 사용자 동작에 반응해 화면을 바꾸는 과정은 아래 6단계 순서대로 진행됩니다.
+
+1. index.html을 위에서 아래로 읽고 준비하기 (HTML 파싱 및 리소스 로드)
+
+사용자가 페이지에 접속하면 브라우저는 index.html 파일을 첫 줄부터 마지막 줄까지 순서대로 한 줄씩 읽습니다(이 과정을 파싱이라고 합니다).
+
+위쪽 <head> 영역을 읽으면서 css/style.css 파일을 불러와 색상과 배치 규칙을 준비합니다.
+
+같은 <head> 안에 있는 <script src="js/main.js" defer></script>도 확인하지만, defer 속성이 적혀 있기 때문에 자바스크립트를 바로 실행하지 않고 index.html을 끝까지 다 읽을 때까지 잠시 대기합니다. 아직 화면에 버튼이나 입력창이 만들어지기 전이기 때문입니다.
+
+2. 화면 요소 완성 후 자바스크립트 시작하기 (DOM 생성 및 초기화 함수 실행)
+
+브라우저가 <body> 안의 <header>, <button>, <section>, <form> 태그를 마지막 줄까지 모두 읽으면, 자바스크립트가 다룰 수 있는 실제 화면 요소들(DOM)이 메모리에 전부 만들어집니다.
+
+HTML 읽기가 끝난 직후, 기다리고 있던 js/main.js가 첫 줄부터 실행됩니다.
+
+먼저 document.querySelector('#theme-toggle') 같은 코드로 HTML에 있는 버튼과 입력창들을 자바스크립트 변수에 연결한 뒤, 맨 아래에 적힌 초기 실행 함수들(initTheme, initEventListeners, initScrollObserver, fetchGitHubRepos)을 차례대로 실행합니다.
+
+3. 처음 화면 테마 맞추고 GitHub 데이터 요청하기 (초기 상태 적용 및 비동기 요청)
+
+initTheme()가 실행되면서 브라우저 저장소(localStorage)에 이전에 저장해 둔 테마가 있는지 확인하고, 없으면 컴퓨터나 스마트폰의 다크 모드 설정(matchMedia)을 확인해 처음 화면을 라이트 모드 또는 다크 모드로 맞춥니다.
+
+동시에 fetchGitHubRepos()가 실행되면서 먼저 state.isLoading = true로 바꾸어 화면에 빙글빙글 도는 로딩 표시(스피너)를 띄우고, 인터넷을 통해 GitHub 서버에 저장소 목록 데이터를 보내달라고 요청(fetch)합니다.
+
+4. 사용자의 클릭·스크롤·입력 기다리기 (이벤트 감지 및 이벤트 위임)
+
+초기 화면이 준비되면 프로그램은 사용자가 화면에서 무언가를 조작하기를 기다립니다.
+
+initEventListeners()에서 앱 시작 시 딱 한 번만 등록해 둔 감시기(addEventListener)가 클릭(click), 스크롤(scroll), 키보드 누름(keydown), 글자 입력(input), 폼 제출(submit) 동작을 감지합니다.
+
+언어 필터 버튼(All, Python 등)이나 에러 '다시 시도' 버튼처럼 GitHub 데이터를 받은 뒤에 새로 만들어지는 버튼들은 버튼마다 감시기를 달지 않고, 바깥쪽 고정 부모 태그(#project-filters, #projects-status)가 대신 클릭을 감지해 어떤 버튼이 눌렸는지 찾아냅니다(이 방식을 이벤트 위임이라고 합니다).
+
+
+새로 만들어지는 버튼에 직접 addEventListener를 달지 않는 이유
+
+초기화 시점에 요소가 존재하지 않음: 페이지가 처음 열려 initEventListeners()가 실행되는 순간에는 아직 GitHub 데이터를 받기 전이므로 .filter-btn이나 #retry-fetch-btn이 화면에 만들어지지 않은 상태입니다. 존재하지 않는 요소에 addEventListener를 호출하면 오류가 발생합니다.
+
+화면 재렌더링 시 중복 등록 방지: 필터를 누르거나 재시도를 해서 innerHTML로 버튼 영역을 다시 그릴 때마다 addEventListener를 새로 실행하면 코드 관리가 복잡해집니다. 처음부터 존재하는 바깥쪽 부모 태그(#project-filters, #projects-status)에 딱 한 번만 등록해 두면 안쪽 버튼이 몇 번이고 새로 바뀌어도 추가 등록 없이 그대로 동작합니다.
+
+5. 화면을 바로 고치지 않고 state 값부터 바꾸기 (중앙 상태 데이터 변경)
+
+사용자가 버튼을 누르거나 입력을 하면, 코드가 화면 색깔이나 글자를 곧바로 수정하지 않고 js/main.js 위쪽에 만들어 둔 state 객체 안의 데이터 값부터 먼저 바꿉니다.
+
+예를 들어 다크 모드 버튼을 누르면 state.theme 값을 'light'에서 'dark'로 바꾸고, Python 필터 버튼을 누르면 state.selectedLanguage 값을 'All'에서 'Python'으로 바꿉니다.
+
+언어를 골라낼 때도 GitHub에서 받아온 원본 목록(state.repos)은 직접 지우거나 수정하지 않고, filter()로 조건에 맞는 항목만 골라 새 목록을 만들어 원본 데이터를 보존합니다(이 원칙을 불변성이라고 합니다).
+
+6. 바뀐 state 값에 맞춰 화면 다시 그리기 (렌더링 함수 호출 및 DOM 업데이트)
+
+state 객체 안의 값이 바뀌면, 그 바뀐 값을 읽어서 실제 화면을 다시 그리는 전용 함수(renderTheme(), renderProjectsSection())가 실행됩니다.
+
+renderTheme()는 <html> 태그의 data-theme 값을 바꾸고 버튼 아이콘을 🌙에서 ☀️로 바꿉니다.
+
+renderProjectsSection()는 새로 걸러낸 프로젝트 목록을 HTML 카드 문자열로 합친 뒤(map().join('')) 화면의 #projects-grid 안에 한 번에 넣어 최종 화면을 갱신합니다.
+
+핵심 요약: 처음에 index.html을 끝까지 읽어 화면 요소를 모두 만든 뒤(defer) js/main.js를 실행하고, 이후 사용자가 화면을 조작할 때마다 이벤트 감지 → state 값 변경 → 렌더링 함수로 화면 갱신이라는 동일한 3단계 순서를 계속 반복하며 작동합니다.
+
 ---
 
 ## 인터랙션 임계값 기준
