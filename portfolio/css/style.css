@@ -1,4 +1,10 @@
-/* ===== 1. CSS 변수 정의 (라이트 & 다크 모드) ===== */
+/* ===== 1. CSS 변수 정의 및 네이밍 규칙 (라이트 & 다크 모드) =====
+ * 네이밍 규칙: --[역할]-[계층/상태] 형태로 일관화
+ * - --bg-primary / --bg-secondary / --bg-card: 기본 배경, 교차 섹션 배경, 카드 표면 배경
+ * - --text-primary / --text-secondary / --text-inverse: 본문 제목·텍스트, 보조 설명, 강조 버튼 위 반전 텍스트
+ * - --accent-color / --accent-hover: 브랜드 포인트 색상 및 호버 강조 색상
+ * - --error-color / --success-color: 폼 유효성 검증 피드백 상태 색상
+ * ============================================================ */
 :root {
   --bg-primary: #ffffff;
   --bg-secondary: #f8fafc;
@@ -27,6 +33,7 @@
   --transition-base: 0.25s ease;
 }
 
+/* 다크 모드: 어두운 배경(#0f172a) 위 밝은 텍스트(#f1f5f9)로 명도 대비 확보 */
 [data-theme="dark"] {
   --bg-primary: #0f172a;
   --bg-secondary: #1e293b;
@@ -47,7 +54,13 @@
   --shadow-md: 0 10px 24px rgba(0, 0, 0, 0.5);
 }
 
-/* ===== 2. 리셋 및 기본 스타일 ===== */
+/* ===== 2. 리셋 및 모바일 퍼스트 기본 스타일 =====
+ * 모바일 퍼스트 선택 근거:
+ * 1) 기본 CSS를 단일 열(1-column) 모바일 기준으로 작성해 모바일 기기에서 불필요한 데스크톱 레이아웃
+ *    스타일 덮어쓰기(Override)를 줄이고 초기 렌더링 성능을 확보함
+ * 2) 좁은 뷰포트에서 핵심 콘텐츠 우선순위를 먼저 설계한 뒤 min-width 미디어쿼리로 점진 확장하여
+ *    코드 복잡도와 유지보수 진입점을 단순화함
+ * ================================================= */
 *,
 *::before,
 *::after {
@@ -110,7 +123,10 @@ img {
   margin-bottom: 2.25rem;
 }
 
-/* ===== 3. 헤더 & 네비게이션 (Flexbox + 모바일 퍼스트) ===== */
+/* ===== 3. 헤더 & 네비게이션 (Flexbox 1차원 정렬 선택 근거) =====
+ * 로고(좌측)와 메뉴·액션 버튼(우측)을 가로 1차축(single-axis) 한 줄로 양끝 배치하고
+ * 수직 중앙 정렬(align-items: center)만 수행하면 되므로 2차원 격자 대신 Flexbox가 가장 적합함
+ * ============================================================= */
 .header {
   position: fixed;
   top: 0;
@@ -140,7 +156,7 @@ img {
   color: var(--accent-color);
 }
 
-/* 모바일 기본: 메뉴 숨김 */
+/* 모바일 기본(<768px): 메뉴 숨김 및 드롭다운 패널 배치 */
 .nav-menu {
   position: fixed;
   top: 64px;
@@ -156,13 +172,15 @@ img {
   transform: translateY(-130%);
   opacity: 0;
   pointer-events: none;
-  transition: transform var(--transition-base), opacity var(--transition-base);
+  visibility: hidden;
+  transition: transform var(--transition-base), opacity var(--transition-base), visibility var(--transition-base);
 }
 
 .nav-menu.active {
   transform: translateY(0);
   opacity: 1;
   pointer-events: auto;
+  visibility: visible;
 }
 
 .nav-link {
@@ -380,7 +398,11 @@ img {
   color: var(--text-secondary);
 }
 
-/* ===== 8. Projects 섹션 (CSS Grid + 상태 UI) ===== */
+/* ===== 8. Projects 섹션 (CSS Grid 2차원 격자 배치 선택 근거) =====
+ * 카드 목록은 행(row)과 열(column)을 동시에 제어하는 2차축 레이아웃이 필요함.
+ * repeat(auto-fit, minmax(280px, 1fr))를 사용하면 별도 브레이크포인트 추가 없이도
+ * 뷰포트 폭에 따라 1열·2열·3열 격자 트랙이 자동 계산되고 카드 높이가 행 단위로 균등 정렬됨
+ * ================================================================ */
 .filter-group {
   display: flex;
   flex-wrap: wrap;
@@ -629,7 +651,10 @@ img {
   transform: translateY(0);
 }
 
-/* ===== 12. 반응형 브레이크포인트 (태블릿 768px / 데스크톱 1024px) ===== */
+/* ===== 12. 반응형 브레이크포인트 (태블릿 768px / 데스크톱 1024px) =====
+ * - 768px 이상(태블릿): 햄버거 버튼 숨김, 가로형 네비게이션 전환, About 2단·Skills 3단 확장
+ * - 1024px 이상(데스크톱): 섹션 상하 여백 및 타이포그래피 스케일 확장
+ * ==================================================================== */
 @media (min-width: 768px) {
   .hamburger-btn {
     display: none;
@@ -645,6 +670,7 @@ img {
     transform: none;
     opacity: 1;
     pointer-events: auto;
+    visibility: visible;
     gap: 2rem;
   }
 
