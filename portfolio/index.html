@@ -1,212 +1,211 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="light">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Developer Portfolio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <script src="js/main.js" defer></script>
 </head>
 <body>
-  <!-- 상단 헤더 & 네비게이션 -->
-  <header id="header" class="header">
+  <!-- 상단 네비게이션 -->
+  <header class="header">
     <nav class="nav container" aria-label="주요 메뉴">
-      <a href="#hero" class="nav-logo">DevPortfolio.</a>
+      <a href="#hero" class="nav-logo">Portfolio.</a>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          id="theme-toggle"
+          class="icon-btn"
+          aria-label="다크 모드로 전환"
+        >
+          🌙
+        </button>
+
+        <button
+          type="button"
+          id="menu-toggle"
+          class="icon-btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="nav-menu"
+          aria-label="메뉴 열기"
+        >
+          ☰
+        </button>
+      </div>
 
       <ul id="nav-menu" class="nav-menu">
-        <li><a href="#hero" class="nav-link">Home</a></li>
         <li><a href="#about" class="nav-link">About</a></li>
         <li><a href="#skills" class="nav-link">Skills</a></li>
         <li><a href="#projects" class="nav-link">Projects</a></li>
         <li><a href="#contact" class="nav-link">Contact</a></li>
       </ul>
-
-      <div class="nav-actions">
-        <button type="button" id="theme-toggle" class="icon-btn" aria-label="다크 모드 전환">
-          🌙
-        </button>
-        <button
-          type="button"
-          id="hamburger-btn"
-          class="hamburger-btn"
-          aria-label="메뉴 열기"
-          aria-expanded="false"
-          aria-controls="nav-menu"
-        >
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
-        </button>
-      </div>
     </nav>
   </header>
 
   <main>
-    <!-- 1. Hero 섹션 -->
+    <!-- Hero 섹션 (타이핑 애니메이션) -->
     <section id="hero" class="hero section">
       <div class="container hero-content">
-        <p class="hero-greeting">안녕하세요, 문제를 구조화해 해결하는 개발자입니다.</p>
+        <p class="hero-greeting">안녕하세요, 개발자입니다.</p>
         <h1 class="hero-title">
-          I am <span id="typing-text" class="typing-text">Web &amp; Python Developer</span>
+          I am a <span id="typing-text" class="typing-text">Web Developer</span><span class="typing-cursor" aria-hidden="true">|</span>
         </h1>
-        <p class="hero-subtitle">
-          사용자 이벤트에서 상태 변경, 화면 렌더링까지 이어지는 탄탄한 웹 기초를 다지고 있습니다.
+        <p class="hero-description">
+          사용자 경험과 깔끔한 코드 구조를 고민하며 웹과 소프트웨어 프로젝트를 개발합니다.
         </p>
         <div class="hero-cta">
-          <a href="#projects" class="btn btn-primary">View Projects</a>
-          <a href="#contact" class="btn btn-outline">Contact Me</a>
+          <a href="#projects" class="btn btn-primary">프로젝트 보기</a>
+          <a href="#contact" class="btn btn-outline">연락하기</a>
         </div>
       </div>
     </section>
 
-    <!-- 2. About 섹션 -->
-    <section id="about" class="about section fade-up">
+    <!-- About 섹션 -->
+    <section id="about" class="section section-alt reveal">
       <div class="container">
-        <h2 class="section-title">About Me</h2>
+        <h2 class="section-title">About</h2>
         <div class="about-grid">
-          <div class="about-img-wrapper">
-            <img
-              src="images/profile.svg"
-              alt="개발자 프로필 아바타 이미지"
-              class="about-img"
-            />
-          </div>
           <div class="about-text">
-            <h3>기초 원리를 이해하고 기록하는 개발자</h3>
             <p>
-              프레임워크를 사용하기 전에 브라우저가 이해하는 순수 HTML, CSS, JavaScript의 동작 원리를 깊이 익히는 데 집중합니다.
-              시맨틱 마크업으로 웹 접근성을 높이고, 예측 가능한 상태 흐름으로 유지보수하기 좋은 코드를 작성합니다.
+              문제의 본질을 파악하고 명확한 구조로 해결하는 과정을 즐깁니다.
+              프론트엔드 웹 인터페이스부터 Python 기반 알고리즘 및 CLI 애플리케이션까지
+              다양한 영역의 프로젝트를 직접 설계하고 구현해 왔습니다.
             </p>
             <p>
-              또한 Python 기반 알고리즘 설계와 데이터 처리 경험을 바탕으로, 프론트엔드와 백엔드를 아우르는 문제 해결 역량을 키워가고 있습니다.
+              유지보수하기 쉬운 코드, 웹 접근성, 그리고 안정적인 상태 관리를 중요한 개발 기준으로 삼고 있습니다.
             </p>
+          </div>
+          <div class="about-highlights">
+            <div class="highlight-card">
+              <h3>Clean Architecture</h3>
+              <p>단방향 상태 관리와 관심사 분리를 통한 예측 가능한 코드 설계</p>
+            </div>
+            <div class="highlight-card">
+              <h3>Responsive &amp; A11y</h3>
+              <p>모바일 퍼스트 레이아웃과 키보드·스크린 리더 접근성 준수</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. Skills 섹션 -->
-    <section id="skills" class="skills section fade-up">
+    <!-- Skills 섹션 -->
+    <section id="skills" class="section reveal">
       <div class="container">
         <h2 class="section-title">Skills</h2>
         <div class="skills-grid">
           <article class="skill-card">
-            <h3>Frontend Core</h3>
+            <h3>Frontend</h3>
             <ul class="skill-list">
-              <li>HTML5 (Semantic Markup, 웹 접근성)</li>
-              <li>CSS3 (Flexbox, Grid, 반응형, CSS Variables)</li>
-              <li>JavaScript ES6+ (DOM, Event, Async/Await)</li>
+              <li>HTML5 / Semantic Markup</li>
+              <li>CSS3 (Flexbox, Grid, Custom Properties)</li>
+              <li>JavaScript (ES6+, Async/Await, DOM API)</li>
             </ul>
           </article>
-
           <article class="skill-card">
-            <h3>Programming &amp; Logic</h3>
+            <h3>Backend &amp; Programming</h3>
             <ul class="skill-list">
-              <li>Python (OOP, 알고리즘, 성능 벤치마킹)</li>
-              <li>REST API 연동 및 비동기 상태 처리</li>
-              <li>데이터 구조화 및 예외 처리</li>
+              <li>Python (OOP, Standard Library)</li>
+              <li>REST API 연동 및 비동기 데이터 처리</li>
+              <li>자료구조 및 알고리즘 구현</li>
             </ul>
           </article>
-
           <article class="skill-card">
             <h3>Tools &amp; Workflow</h3>
             <ul class="skill-list">
-              <li>Git &amp; GitHub (버전 관리, GitHub Pages 배포)</li>
-              <li>VS Code &amp; WSL (Ubuntu 개발 환경)</li>
-              <li>Chrome DevTools 디버깅</li>
+              <li>Git / GitHub (Conventional Commits)</li>
+              <li>Linux (Ubuntu WSL) / CLI</li>
+              <li>VS Code</li>
             </ul>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 4. Projects 섹션 (GitHub API 연동) -->
-    <section id="projects" class="projects section fade-up">
+    <!-- Projects 섹션 (GitHub API 연동 및 언어별 필터링) -->
+    <section id="projects" class="section section-alt reveal">
       <div class="container">
         <h2 class="section-title">Projects</h2>
-        <p class="section-desc">GitHub API를 통해 실시간으로 불러온 저장소 목록입니다.</p>
-
-        <!-- 언어별 필터 버튼 영역 (이벤트 위임 컨테이너) -->
-        <div id="project-filters" class="filter-group" role="group" aria-label="프로그래밍 언어 필터"></div>
-
-        <!-- 로딩 / 에러 / 빈 상태 UI 영역 -->
+        <div
+          id="project-filters"
+          class="project-filters"
+          role="group"
+          aria-label="프로젝트 언어 필터"
+        ></div>
         <div id="projects-status" class="projects-status" aria-live="polite"></div>
-
-        <!-- 프로젝트 카드 그리드 영역 -->
         <div id="projects-grid" class="projects-grid"></div>
       </div>
     </section>
 
-    <!-- 5. Contact 섹션 -->
-    <section id="contact" class="contact section fade-up">
+    <!-- Contact 섹션 (실시간 유효성 검증 및 Formspree 비동기 전송) -->
+    <section id="contact" class="section reveal">
       <div class="container">
         <h2 class="section-title">Contact</h2>
-        <p class="section-desc">협업 제안이나 궁금한 점이 있다면 아래 양식으로 메시지를 남겨주세요.</p>
-
-        <form id="contact-form" class="contact-form" novalidate>
+        <form
+          id="contact-form"
+          class="contact-form"
+          action="https://formspree.io/f/YOUR_FORM_ID"
+          method="POST"
+          novalidate
+        >
           <div class="form-group">
-            <label for="contact-name" class="form-label">이름</label>
+            <label for="contact-name">이름</label>
             <input
               type="text"
               id="contact-name"
               name="name"
-              class="form-input"
-              placeholder="이름을 입력하세요"
+              placeholder="홍길동"
               required
             />
-            <span id="name-error" class="error-message" aria-live="polite"></span>
+            <span id="name-error" class="field-error" aria-live="polite"></span>
           </div>
 
           <div class="form-group">
-            <label for="contact-email" class="form-label">이메일</label>
+            <label for="contact-email">이메일</label>
             <input
               type="email"
               id="contact-email"
               name="email"
-              class="form-input"
-              placeholder="example@email.com"
+              placeholder="example@domain.com"
               required
             />
-            <span id="email-error" class="error-message" aria-live="polite"></span>
+            <span id="email-error" class="field-error" aria-live="polite"></span>
           </div>
 
           <div class="form-group">
-            <label for="contact-message" class="form-label">메시지</label>
+            <label for="contact-message">메시지</label>
             <textarea
               id="contact-message"
               name="message"
               rows="5"
-              class="form-textarea"
-              placeholder="문의 내용을 입력하세요"
+              placeholder="문의하실 내용을 입력해 주세요."
               required
             ></textarea>
-            <span id="message-error" class="error-message" aria-live="polite"></span>
+            <span id="message-error" class="field-error" aria-live="polite"></span>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-full">Send Message</button>
-          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+          <button type="submit" id="submit-btn" class="btn btn-primary">
+            메시지 보내기
+          </button>
+          <p id="form-status" class="form-status" aria-live="polite"></p>
         </form>
       </div>
     </section>
   </main>
 
-  <!-- 6. Footer 섹션 -->
   <footer class="footer">
     <div class="container footer-content">
-      <p>&copy; 2026 DevPortfolio. All rights reserved.</p>
-      <div class="footer-links">
-        <a href="https://github.com/byabii0" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="#hero">Top</a>
-      </div>
+      <p>&copy; 2026 Portfolio. All rights reserved.</p>
+      <a
+        href="https://github.com/byabii0"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub
+      </a>
     </div>
   </footer>
-
-  <!-- 스크롤 탑 버튼 -->
-  <button type="button" id="scroll-top-btn" class="scroll-top-btn" aria-label="페이지 맨 위로 이동">
-    ↑
-  </button>
 </body>
 </html>
