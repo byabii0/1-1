@@ -9,7 +9,7 @@
 </head>
 <body>
   <!-- 상단 네비게이션 -->
-  <header class="header">
+  <header id="header" class="header">
     <nav class="nav container" aria-label="주요 메뉴">
       <a href="#hero" class="nav-logo">Portfolio.</a>
 
@@ -48,7 +48,7 @@
     <!-- Hero 섹션 (타이핑 애니메이션) -->
     <section id="hero" class="hero section">
       <div class="container hero-content">
-        <p class="hero-greeting">안녕하세요, 개발자입니다.</p>
+        <p class="hero-greeting">Hello! 안녕하세요, 개발자입니다.</p>
         <h1 class="hero-title">
           I am a <span id="typing-text" class="typing-text">Web Developer</span><span class="typing-cursor" aria-hidden="true">|</span>
         </h1>
@@ -56,17 +56,24 @@
           사용자 경험과 깔끔한 코드 구조를 고민하며 웹과 소프트웨어 프로젝트를 개발합니다.
         </p>
         <div class="hero-cta">
-          <a href="#projects" class="btn btn-primary">프로젝트 보기</a>
-          <a href="#contact" class="btn btn-outline">연락하기</a>
+          <a href="#projects" class="btn btn-primary">View Projects</a>
+          <a href="#contact" class="btn btn-outline">Contact</a>
         </div>
       </div>
     </section>
 
-    <!-- About 섹션 -->
+    <!-- About 섹션 (프로필 이미지 + 자기소개) -->
     <section id="about" class="section section-alt reveal">
       <div class="container">
-        <h2 class="section-title">About</h2>
+        <h2 class="section-title">About Me</h2>
         <div class="about-grid">
+          <div class="about-profile">
+            <img
+              src="images/profile.jpg"
+              alt="개발자 프로필 사진"
+              class="about-profile-img"
+            />
+          </div>
           <div class="about-text">
             <p>
               문제의 본질을 파악하고 명확한 구조로 해결하는 과정을 즐깁니다.
@@ -74,17 +81,17 @@
               다양한 영역의 프로젝트를 직접 설계하고 구현해 왔습니다.
             </p>
             <p>
-              유지보수하기 쉬운 코드, 웹 접근성, 그리고 안정적인 상태 관리를 중요한 개발 기준으로 삼고 있습니다.
+              유지보수하기 쉬운 코드, 웹 접근성, 그리고 예측 가능한 상태 관리를 중요한 개발 기준으로 삼고 있습니다.
             </p>
-          </div>
-          <div class="about-highlights">
-            <div class="highlight-card">
-              <h3>Clean Architecture</h3>
-              <p>단방향 상태 관리와 관심사 분리를 통한 예측 가능한 코드 설계</p>
-            </div>
-            <div class="highlight-card">
-              <h3>Responsive &amp; A11y</h3>
-              <p>모바일 퍼스트 레이아웃과 키보드·스크린 리더 접근성 준수</p>
+            <div class="about-highlights">
+              <div class="highlight-card">
+                <h3>Clean Architecture</h3>
+                <p>단방향 상태 관리(이벤트 → 상태 → 렌더링)와 관심사 분리 설계</p>
+              </div>
+              <div class="highlight-card">
+                <h3>Responsive &amp; A11y</h3>
+                <p>모바일 퍼스트 반응형 레이아웃과 키보드·스크린 리더 접근성 준수</p>
+              </div>
             </div>
           </div>
         </div>
@@ -207,5 +214,15 @@
       </a>
     </div>
   </footer>
+
+  <!-- 스크롤 탑 버튼 (300px 이상 스크롤 시 노출) -->
+  <button
+    type="button"
+    id="scroll-top-btn"
+    class="scroll-top-btn"
+    aria-label="페이지 맨 위로 이동"
+  >
+    ↑
+  </button>
 </body>
 </html>

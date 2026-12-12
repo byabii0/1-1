@@ -3,19 +3,28 @@ const GITHUB_USERNAME = 'byabii0';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/YOUR_FORM_ID';
 
+const HEADER_SCROLL_THRESHOLD = 60;
+const SCROLL_TOP_THRESHOLD = 300;
+const REVEAL_THRESHOLD = 0.2;
+
 const state = {
   theme: 'light',
   repos: [],
   selectedLanguage: 'All',
   isLoading: false,
   error: null,
+  isMenuOpen: false,
+  isHeaderScrolled: false,
+  showScrollTop: false,
 };
 
 // ===== 2. DOM 요소 참조 =====
+const headerEl = document.querySelector('#header');
 const themeToggleBtn = document.querySelector('#theme-toggle');
 const menuToggleBtn = document.querySelector('#menu-toggle');
 const navMenuEl = document.querySelector('#nav-menu');
 const typingTextEl = document.querySelector('#typing-text');
+const scrollTopBtn = document.querySelector('#scroll-top-btn');
 
 const projectFiltersEl = document.querySelector('#project-filters');
 const projectsStatusEl = document.querySelector('#projects-status');
@@ -71,20 +80,24 @@ const initTheme = () => {
   renderTheme();
 };
 
-// ===== 4. 모바일 메뉴 및 키보드 포커스 제어 =====
-const openMenu = () => {
-  navMenuEl.classList.add('open');
-  menuToggleBtn.setAttribute('aria-expanded', 'true');
-  menuToggleBtn.setAttribute('aria-label', '메뉴 닫기');
+// ===== 4. 모바일 햄버거 메뉴 (classList.toggle('active') 활용) =====
+const toggleMenu = () => {
+  const isActive = navMenuEl.classList.toggle('active');
+  state.isMenuOpen = isActive;
+  menuToggleBtn.setAttribute('aria-expanded', String(isActive));
+  menuToggleBtn.setAttribute('aria-label', isActive ? '메뉴 닫기' : '메뉴 열기');
 
-  const firstLink = navMenuEl.querySelector('.nav-link');
-  if (firstLink) {
-    firstLink.focus();
+  if (isActive) {
+    const firstLink = navMenuEl.querySelector('.nav-link');
+    if (firstLink) {
+      firstLink.focus();
+    }
   }
 };
 
 const closeMenu = (returnFocus = false) => {
-  navMenuEl.classList.remove('open');
+  navMenuEl.classList.remove('active');
+  state.isMenuOpen = false;
   menuToggleBtn.setAttribute('aria-expanded', 'false');
   menuToggleBtn.setAttribute('aria-label', '메뉴 열기');
 
@@ -93,16 +106,29 @@ const closeMenu = (returnFocus = false) => {
   }
 };
 
-const toggleMenu = () => {
-  const isExpanded = menuToggleBtn.getAttribute('aria-expanded') === 'true';
-  if (isExpanded) {
-    closeMenu(false);
+// ===== 5. 스크롤 상태 업데이트 & UI 렌더링 (60px 헤더 / 300px 탑 버튼) =====
+const renderScrollUI = () => {
+  if (state.isHeaderScrolled) {
+    headerEl.classList.add('scrolled');
   } else {
-    openMenu();
+    headerEl.classList.remove('scrolled');
+  }
+
+  if (state.showScrollTop) {
+    scrollTopBtn.classList.add('visible');
+  } else {
+    scrollTopBtn.classList.remove('visible');
   }
 };
 
-// ===== 5. GitHub 프로젝트 조회 및 언어별 필터링 =====
+const handleScroll = () => {
+  const currentY = window.scrollY;
+  state.isHeaderScrolled = currentY >= HEADER_SCROLL_THRESHOLD;
+  state.showScrollTop = currentY >= SCROLL_TOP_THRESHOLD;
+  renderScrollUI();
+};
+
+// ===== 6. GitHub 프로젝트 조회 및 언어별 필터링 =====
 const renderLanguageFilters = () => {
   if (state.isLoading || state.error || state.repos.length === 0) {
     projectFiltersEl.innerHTML = '';
@@ -138,7 +164,7 @@ const renderProjectsSection = () => {
     projectsStatusEl.innerHTML = `
       <div class="loading-box">
         <div class="spinner" aria-hidden="true"></div>
-        <p>GitHub 프로젝트를 불러오는 중...</p>
+        <p>로딩 중...</p>
       </div>
     `;
     projectsGridEl.innerHTML = '';
@@ -148,7 +174,7 @@ const renderProjectsSection = () => {
   if (state.error) {
     projectsStatusEl.innerHTML = `
       <div class="error-box">
-        <p>${escapeHTML(state.error)}</p>
+        <p>프로젝트를 불러올 수 없습니다. (${escapeHTML(state.error)})</p>
         <button type="button" id="retry-fetch-btn" class="btn btn-outline">
           다시 시도
         </button>
@@ -160,7 +186,6 @@ const renderProjectsSection = () => {
 
   projectsStatusEl.innerHTML = '';
 
-  // 원본 state.repos를 수정하지 않고 filter()로 파생 배열 생성
   const filteredRepos =
     state.selectedLanguage === 'All'
       ? state.repos
@@ -173,27 +198,31 @@ const renderProjectsSection = () => {
   }
 
   projectsGridEl.innerHTML = filteredRepos
-    .map(
-      (repo) => `
+    .map((repo) => {
+      const { name, description, language, html_url, stargazers_count } = repo;
+      return `
         <article class="project-card">
           <div>
-            <h3>${escapeHTML(repo.name)}</h3>
-            <p>${escapeHTML(repo.description || '설명이 등록되지 않은 저장소입니다.')}</p>
+            <h3>${escapeHTML(name)}</h3>
+            <p>${escapeHTML(description || '설명이 등록되지 않은 저장소입니다.')}</p>
           </div>
           <div class="project-meta">
-            <span class="lang-badge">${escapeHTML(repo.language || 'Etc')}</span>
+            <div class="project-stats">
+              <span class="lang-badge">${escapeHTML(language || 'Etc')}</span>
+              <span class="star-count">★ ${Number(stargazers_count)}</span>
+            </div>
             <a
-              href="${escapeHTML(repo.html_url)}"
+              href="${escapeHTML(html_url)}"
               class="repo-link"
               target="_blank"
               rel="noopener noreferrer"
             >
-              GitHub 보기 &rarr;
+              GitHub &rarr;
             </a>
           </div>
         </article>
-      `
-    )
+      `;
+    })
     .join('');
 };
 
@@ -209,24 +238,23 @@ const fetchGitHubRepos = async () => {
 
     if (!response.ok) {
       if (response.status === 403) {
-        throw new Error('GitHub API 요청 한도(시간당 60회)를 초과했습니다. 잠시 후 다시 시도해 주세요.');
+        throw new Error('GitHub API 요청 한도 초과 (HTTP 403)');
       }
-      throw new Error(`프로젝트를 불러오지 못했습니다. (HTTP ${response.status})`);
+      throw new Error(`HTTP ${response.status}`);
     }
 
     const data = await response.json();
     state.repos = data.filter((repo) => !repo.fork);
   } catch (error) {
     console.error('[GitHub API Fetch Error]', error);
-    state.error =
-      error.message || '네트워크 오류가 발생했습니다. 연결 상태를 확인해 주세요.';
+    state.error = error.message || '네트워크 연결 오류';
   } finally {
     state.isLoading = false;
     renderProjectsSection();
   }
 };
 
-// ===== 6. Contact 폼 검증 및 Formspree 실제 전송 =====
+// ===== 7. Contact 폼 검증 및 Formspree 실제 전송 =====
 const validateName = () => {
   const value = nameInputEl.value.trim();
   if (!value) {
@@ -276,8 +304,9 @@ const handleFormSubmit = async (event) => {
 
   if (FORMSPREE_ENDPOINT.includes('YOUR_FORM_ID')) {
     formStatusEl.textContent =
-      'Formspree 폼 ID(YOUR_FORM_ID)를 설정하면 실제 이메일이 전송됩니다.';
-    formStatusEl.classList.add('error');
+      '메시지 검증이 완료되었습니다. (실제 발송을 위해 YOUR_FORM_ID를 설정해 주세요.)';
+    formStatusEl.classList.add('success');
+    contactFormEl.reset();
     return;
   }
 
@@ -309,7 +338,7 @@ const handleFormSubmit = async (event) => {
   }
 };
 
-// ===== 7. 보너스: Hero 타이핑 애니메이션 =====
+// ===== 8. 보너스: Hero 타이핑 애니메이션 =====
 const initTypingEffect = () => {
   const titles = ['Web Developer', 'Python Programmer', 'Problem Solver'];
   let titleIndex = 0;
@@ -345,7 +374,7 @@ const initTypingEffect = () => {
   tick();
 };
 
-// ===== 8. 스크롤 등장 애니메이션 =====
+// ===== 9. 스크롤 등장 애니메이션 (threshold: 0.2) =====
 const initScrollReveal = () => {
   const revealEls = document.querySelectorAll('.reveal');
   const observer = new IntersectionObserver(
@@ -357,28 +386,27 @@ const initScrollReveal = () => {
         }
       });
     },
-    { threshold: 0.12 }
+    { threshold: REVEAL_THRESHOLD }
   );
 
   revealEls.forEach((el) => observer.observe(el));
 };
 
-// ===== 9. 이벤트 리스너 1회 등록 및 이벤트 위임 =====
+// ===== 10. 이벤트 리스너 1회 등록 및 이벤트 위임 =====
 const initEventListeners = () => {
-  // 다크 모드 수동 토글
+  // 다크 모드 토글 및 시스템 테마 감지
   themeToggleBtn.addEventListener('click', () => {
     const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
     setTheme(nextTheme, true);
   });
 
-  // 시스템 다크 모드 변경 실시간 감지 (수동 설정이 없을 때만 동기화)
   systemDarkQuery.addEventListener('change', (event) => {
     if (!localStorage.getItem('theme')) {
       setTheme(event.matches ? 'dark' : 'light', false);
     }
   });
 
-  // 모바일 햄버거 메뉴 토글 및 Escape 닫기
+  // 모바일 햄버거 메뉴 토글 및 닫기
   menuToggleBtn.addEventListener('click', toggleMenu);
 
   navMenuEl.addEventListener('click', (event) => {
@@ -388,15 +416,19 @@ const initEventListeners = () => {
   });
 
   document.addEventListener('keydown', (event) => {
-    if (
-      event.key === 'Escape' &&
-      menuToggleBtn.getAttribute('aria-expanded') === 'true'
-    ) {
+    if (event.key === 'Escape' && state.isMenuOpen) {
       closeMenu(true);
     }
   });
 
-  // 이벤트 위임: 동적 언어 필터 버튼 클릭
+  // 스크롤 감지 (네비게이션 60px 스타일 변경 & 스크롤 탑 버튼 300px 노출)
+  window.addEventListener('scroll', handleScroll, { passive: true });
+
+  scrollTopBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // 이벤트 위임: 언어 필터 버튼 및 에러 재시도 버튼
   projectFiltersEl.addEventListener('click', (event) => {
     const btn = event.target.closest('.filter-btn');
     if (!btn) return;
@@ -405,24 +437,24 @@ const initEventListeners = () => {
     renderProjectsSection();
   });
 
-  // 이벤트 위임: 에러 재시도 버튼 클릭
   projectsStatusEl.addEventListener('click', (event) => {
     if (event.target.closest('#retry-fetch-btn')) {
       fetchGitHubRepos();
     }
   });
 
-  // Contact 폼 실시간 검증 및 제출
+  // Contact 폼 실시간 입력 검증 및 제출
   nameInputEl.addEventListener('input', validateName);
   emailInputEl.addEventListener('input', validateEmail);
   messageInputEl.addEventListener('input', validateMessage);
   contactFormEl.addEventListener('submit', handleFormSubmit);
 };
 
-// ===== 10. 앱 초기화 =====
+// ===== 11. 앱 초기화 =====
 const init = () => {
   initTheme();
   initEventListeners();
+  handleScroll();
   initTypingEffect();
   initScrollReveal();
   fetchGitHubRepos();
