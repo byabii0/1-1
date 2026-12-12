@@ -1,7 +1,7 @@
 // ===== 1. 상수 및 중앙 상태(State) =====
 const GITHUB_USERNAME = 'byabii0';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const FORMSPREE_ENDPOINT = 'https://formspree.io/f/YOUR_FORM_ID';
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xvkrkddy';
 
 const HEADER_SCROLL_THRESHOLD = 60;
 const SCROLL_TOP_THRESHOLD = 300;
